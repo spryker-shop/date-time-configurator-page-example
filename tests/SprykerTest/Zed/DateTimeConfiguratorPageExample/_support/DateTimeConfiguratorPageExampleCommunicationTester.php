@@ -14,6 +14,7 @@ use Generated\Shared\Transfer\ProductAbstractTransfer;
 use Generated\Shared\Transfer\ProductConfigurationTransfer;
 use Generated\Shared\Transfer\StoreRelationTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
+use Spryker\Shared\Kernel\Store;
 use Spryker\Shared\Translator\TranslatorConstants;
 use Spryker\Zed\Locale\LocaleDependencyProvider;
 use Spryker\Zed\Product\Business\ProductFacadeInterface;
@@ -135,9 +136,25 @@ class DateTimeConfiguratorPageExampleCommunicationTester extends Actor
         return $errorKeys;
     }
 
-    public function haveTranslatorWithModuleTranslationFiles(string $localeName): void
+    public function haveCurrentLocale(string $localeName): void
     {
         $this->setDependency(LocaleDependencyProvider::LOCALE_CURRENT, $localeName);
+
+        if ($this->getLocator()->store()->facade()->isDynamicStoreEnabled()) {
+            return;
+        }
+
+        $store = Store::getInstance();
+        $storeLocaleName = $store->getCurrentLocale();
+        $store->setCurrentLocale($localeName);
+        $this->addCleanup(static function () use ($store, $storeLocaleName): void {
+            $store->setCurrentLocale($storeLocaleName);
+        });
+    }
+
+    public function haveTranslatorWithModuleTranslationFiles(string $localeName): void
+    {
+        $this->haveCurrentLocale($localeName);
         $this->setConfig(TranslatorConstants::TRANSLATION_ZED_FILE_PATH_PATTERNS, [
             sprintf(static::TRANSLATION_FILE_PATH_PATTERN, dirname(__DIR__, 5)),
         ]);

@@ -10,7 +10,6 @@ namespace SprykerTest\Zed\DateTimeConfiguratorPageExample\Communication\Plugin\S
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\ItemTransfer;
 use Generated\Shared\Transfer\SalesOrderItemConfigurationTransfer;
-use Spryker\Zed\Locale\LocaleDependencyProvider;
 use SprykerShop\Shared\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleConfig;
 use SprykerShop\Zed\DateTimeConfiguratorPageExample\Communication\Plugin\SalesProductConfigurationGui\ExampleDateTimeProductConfigurationRenderStrategyPlugin;
 use SprykerTest\Zed\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleCommunicationTester;
@@ -82,7 +81,7 @@ class ExampleDateTimeProductConfigurationRenderStrategyPluginTest extends Unit
     public function testRendersTheDisplayDataOfTheCurrentLocaleOfTheBackOffice(): void
     {
         // Arrange
-        $this->tester->setDependency(LocaleDependencyProvider::LOCALE_CURRENT, static::LOCALE_NAME_DE);
+        $this->tester->haveCurrentLocale(static::LOCALE_NAME_DE);
         $itemTransfer = $this->createItemWithConfiguration(
             DateTimeConfiguratorPageExampleConfig::CONFIGURABLE_PRODUCT_CONFIGURATOR_KEY,
             json_encode([static::LOCALE_NAME_EN => static::DISPLAY_DATA_EN, static::LOCALE_NAME_DE => static::DISPLAY_DATA_DE]),
@@ -99,7 +98,7 @@ class ExampleDateTimeProductConfigurationRenderStrategyPluginTest extends Unit
     public function testRendersDisplayDataWithoutLocalesAsItIs(): void
     {
         // Arrange
-        $this->tester->setDependency(LocaleDependencyProvider::LOCALE_CURRENT, static::LOCALE_NAME_DE);
+        $this->tester->haveCurrentLocale(static::LOCALE_NAME_DE);
         $itemTransfer = $this->createItemWithConfiguration(
             DateTimeConfiguratorPageExampleConfig::DATE_TIME_CONFIGURATOR_KEY,
             json_encode(static::DATE_TIME_DISPLAY_DATA),

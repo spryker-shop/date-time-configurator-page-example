@@ -11,7 +11,6 @@ use Codeception\Test\Unit;
 use Generated\Shared\Transfer\MessageTransfer;
 use Generated\Shared\Transfer\ProductConfigurationSummaryTemplateTransfer;
 use Generated\Shared\Transfer\ProductConfigurationTransfer;
-use Spryker\Zed\Locale\LocaleDependencyProvider;
 use SprykerShop\Shared\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleConfig;
 use SprykerShop\Zed\DateTimeConfiguratorPageExample\Business\ConfigurableProduct\Builder\ConfigurableProductSummaryTemplateBuilder;
 use SprykerShop\Zed\DateTimeConfiguratorPageExample\Business\ConfigurableProduct\Reader\ConfigurableProductBasisReader;
@@ -278,7 +277,7 @@ class ConfigurableProductConfigurationSummaryRenderStrategyPluginTest extends Un
         ProductConfigurationTransfer $productConfigurationTransfer,
         string $localeName = self::LOCALE_NAME_EN
     ): ProductConfigurationSummaryTemplateTransfer {
-        $this->tester->setDependency(LocaleDependencyProvider::LOCALE_CURRENT, $localeName);
+        $this->tester->haveCurrentLocale($localeName);
 
         return (new ConfigurableProductConfigurationSummaryRenderStrategyPlugin())->getTemplate($productConfigurationTransfer);
     }
