@@ -16,10 +16,10 @@ import { ConfiguratorService } from '../../services/configurator.service';
 export class HeaderComponent {
     constructor(protected configuration: ConfiguratorService) {}
 
-    title$ = this.configuration.productData$.pipe(map((data) => data.name));
-    logo$ = this.configuration.productData$.pipe(map((data) => data.logo));
-    info$ = this.configuration.productData$.pipe(
-        map((data) => [
+    title$ = this.configuration.state$.pipe(map((state) => state.product.name));
+    logo$ = this.configuration.state$.pipe(map((state) => state.product.logo));
+    info$ = this.configuration.state$.pipe(
+        map(({ productData: data }) => [
             {
                 title: 'global.store',
                 value: data.store_name,

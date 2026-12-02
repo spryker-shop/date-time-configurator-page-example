@@ -11,6 +11,9 @@ use Generated\Shared\Transfer\ProductConfiguratorRequestTransfer;
 use Spryker\Client\Kernel\AbstractPlugin;
 use Spryker\Client\ProductConfigurationExtension\Dependency\Plugin\ProductConfiguratorRequestExpanderPluginInterface;
 
+/**
+ * @method \SprykerShop\Client\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleFactory getFactory()
+ */
 class ExampleDateTimeProductConfiguratorRequestExpanderPlugin extends AbstractPlugin implements ProductConfiguratorRequestExpanderPluginInterface
 {
     /**
@@ -21,7 +24,11 @@ class ExampleDateTimeProductConfiguratorRequestExpanderPlugin extends AbstractPl
     public function expand(
         ProductConfiguratorRequestTransfer $productConfiguratorRequestTransfer
     ): ProductConfiguratorRequestTransfer {
-        return $productConfiguratorRequestTransfer->setAccessTokenRequestUrl($this->createConfiguratorUrl());
+        $productConfiguratorRequestTransfer->setAccessTokenRequestUrl($this->createConfiguratorUrl());
+
+        return $this->getFactory()
+            ->createProductConfiguratorRequestBasePriceExpander()
+            ->expand($productConfiguratorRequestTransfer);
     }
 
     protected function createConfiguratorUrl(): string

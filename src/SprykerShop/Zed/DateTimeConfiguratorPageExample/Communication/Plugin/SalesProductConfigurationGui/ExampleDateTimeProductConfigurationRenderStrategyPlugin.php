@@ -16,40 +16,33 @@ use SprykerShop\Shared\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageE
 /**
  * @method \SprykerShop\Zed\DateTimeConfiguratorPageExample\Business\DateTimeConfiguratorPageExampleFacade getFacade()
  * @method \SprykerShop\Zed\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleConfig getConfig()
+ * @method \SprykerShop\Zed\DateTimeConfiguratorPageExample\Communication\DateTimeConfiguratorPageExampleCommunicationFactory getFactory()
  */
 class ExampleDateTimeProductConfigurationRenderStrategyPlugin extends AbstractPlugin implements ProductConfigurationRenderStrategyPluginInterface
 {
     /**
      * {@inheritDoc}
-     * - Applicable to items which have a configuration with corresponds key.
+     * - Applicable to items with a configuration of the configurator keys of this module.
      *
      * @api
-     *
-     * @param \Generated\Shared\Transfer\ItemTransfer $itemTransfer
-     *
-     * @return bool
      */
     public function isApplicable(ItemTransfer $itemTransfer): bool
     {
-        return $itemTransfer->getSalesOrderItemConfiguration()
-            && $itemTransfer->getSalesOrderItemConfigurationOrFail()->getConfiguratorKey()
-            === DateTimeConfiguratorPageExampleConfig::DATE_TIME_CONFIGURATOR_KEY;
+        return $itemTransfer->getSalesOrderItemConfiguration() !== null
+            && in_array($itemTransfer->getSalesOrderItemConfiguration()->getConfiguratorKey(), DateTimeConfiguratorPageExampleConfig::CONFIGURATOR_KEYS, true);
     }
 
     /**
      * {@inheritDoc}
-     * - Decodes json configuration data.
+     * - Renders the display data as a list of options.
+     * - Display data indexed by locale name renders the entry of the current locale.
      *
      * @api
-     *
-     * @param \Generated\Shared\Transfer\ItemTransfer $itemTransfer
-     *
-     * @return \Generated\Shared\Transfer\SalesProductConfigurationTemplateTransfer
      */
     public function getTemplate(ItemTransfer $itemTransfer): SalesProductConfigurationTemplateTransfer
     {
-        return (new SalesProductConfigurationTemplateTransfer())
-            ->setData(json_decode($itemTransfer->getSalesOrderItemConfigurationOrFail()->getDisplayDataOrFail(), true) ?? [])
-            ->setTemplatePath('@DateTimeConfiguratorPageExample/_partials/order-item-configuration.twig');
+        return $this->getFactory()
+            ->createSalesProductConfigurationTemplateBuilder()
+            ->buildSalesProductConfigurationTemplate($itemTransfer->getSalesOrderItemConfigurationOrFail()->getDisplayDataOrFail());
     }
 }

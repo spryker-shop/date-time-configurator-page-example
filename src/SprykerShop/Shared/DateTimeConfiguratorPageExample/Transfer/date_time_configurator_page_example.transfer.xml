@@ -7,6 +7,27 @@
 
     <transfer name="ProductConfiguratorRequest">
         <property name="accessTokenRequestUrl" type="string"/>
+        <property name="productConfiguratorRequestData" type="ProductConfiguratorRequestData"/>
+    </transfer>
+
+    <transfer name="ProductConfiguratorRequestData">
+        <property name="configuratorKey" type="string"/>
+        <property name="sku" type="string"/>
+        <property name="localeName" type="string"/>
+        <property name="baseGrossPrice" type="int" description="The buyer's catalog price of the product in the current currency and gross price mode, in cents."/>
+        <property name="baseNetPrice" type="int" description="The buyer's catalog price of the product in the current currency and net price mode, in cents."/>
+    </transfer>
+
+    <transfer name="PriceProductFilter">
+        <property name="idProduct" type="int"/>
+        <property name="idProductAbstract" type="int"/>
+        <property name="quantity" type="int"/>
+        <property name="priceMode" type="string"/>
+    </transfer>
+
+    <transfer name="CurrentProductPrice">
+        <property name="price" type="int"/>
+        <property name="priceMode" type="string"/>
     </transfer>
 
     <transfer name="ProductConfigurationInstance">
@@ -41,6 +62,49 @@
 
     <transfer name="Store">
         <property name="name" type="string"/>
+        <property name="availableCurrencyIsoCodes" type="array" singular="availableCurrencyIsoCode"/>
+    </transfer>
+
+    <transfer name="StoreRelation">
+        <property name="stores" type="Store[]" singular="stores"/>
+    </transfer>
+
+    <transfer name="ProductAbstract">
+        <property name="storeRelation" type="StoreRelation"/>
+    </transfer>
+
+    <transfer name="ProductConfiguration">
+        <property name="fkProduct" type="int"/>
+        <property name="configuratorKey" type="string"/>
+        <property name="defaultConfiguration" type="string"/>
+    </transfer>
+
+    <transfer name="ErrorCollection" strict="true">
+        <property name="errors" type="Error[]" singular="error"/>
+    </transfer>
+
+    <transfer name="Error">
+        <property name="message" type="string"/>
+        <property name="parameters" type="array" singular="parameter"/>
+    </transfer>
+
+    <transfer name="ProductConfigurationSummaryTemplate" strict="true">
+        <property name="templatePath" type="string"/>
+        <property name="data" type="array" singular="data"/>
+    </transfer>
+
+    <transfer name="Message">
+        <property name="value" type="string"/>
+        <property name="parameters" type="array" singular="parameters"/>
+    </transfer>
+
+    <transfer name="ConfigurableProductRuleViolation" strict="true">
+        <property name="ruleId" type="string"/>
+        <property name="ruleType" type="string"/>
+        <property name="triggerGroup" type="string"/>
+        <property name="triggerOption" type="string"/>
+        <property name="targetGroup" type="string"/>
+        <property name="targetOption" type="string"/>
     </transfer>
 
     <transfer name="CheckoutResponse">

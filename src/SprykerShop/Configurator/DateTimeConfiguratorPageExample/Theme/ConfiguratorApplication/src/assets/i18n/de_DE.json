@@ -8,12 +8,14 @@
         "locale": "Locale",
         "priceMode": "Preis",
         "currency": "Währung",
-        "customerId": "Kundennummer"
+        "customerId": "Kundennummer",
+        "invalidConfiguration": "Diese Produktkonfiguration kann nicht angezeigt werden."
     },
     "buttons": {
         "cancel": "Abbrechen",
         "submit": "Konfigurationen speichern",
-        "leave": "Verlassen"
+        "leave": "Verlassen",
+        "select": "Auswählen"
     },
     "guard": {
         "title": "Ungespeicherte Produktkonfigurationen",
@@ -22,11 +24,25 @@
     "details": {
         "sku": "Artikelnummer: {{value}}",
         "info": "Die Auswahl dieser Option kann zu zusätzlichen Upgrades der Gesamtkonfiguration führen und sich auf den Gesamtpreis auswirken.",
-        "quantity": "Anzahl: {{value}}"
+        "quantity": "Anzahl: {{value}}",
+        "indicativePrice": "Richtpreis",
+        "volumePrices": "Staffelpreise",
+        "volumePriceQuantity": "Menge",
+        "volumePriceUnitPrice": "Stückpreis",
+        "volumePriceFrom": "ab {{quantity}}",
+        "volumePriceOffers": "Staffelpreise gibt es für diese Konfigurationen:",
+        "volumePriceOffer": "{{price}} ab {{quantity}} Stück",
+        "availabilityLimitOffers": "Begrenzte Verfügbarkeit:"
     },
     "product": {
         "availableQuantity": "Nur {{value}} Artikel verfügbar",
+        "availableQuantityOne": "Nur 1 Artikel verfügbar",
         "unavailableProductMessage": "Für Ihre Konfiguration ist kein Element verfügbar",
-        "confirmChangeQuantity": "Die Anzahl wird nach dem Speichern geändert"
+        "confirmChangeQuantity": "Die Anzahl wird nach dem Speichern geändert",
+        "incompleteConfiguration": "Wählen Sie eine Option für: {{groups}}",
+        "optionUnavailable": "Nicht verfügbar mit der gewählten Auswahl für {{group}}"
+    },
+    "group": {
+        "required": "Pflichtfeld"
     }
 }

@@ -1,77 +1,93 @@
 <ng-container>
-    @if (productData$ | async; as productData) {
-        <form #form method="post" [action]="productData.submit_url">
-            @for (group of data$ | async; track group.id) {
+    @if (state$ | async; as state) {
+        <form #form method="post" [action]="state.productData.submit_url">
+            @for (group of state.groups; track group.id) {
                 <app-configurator-group
                     [group]="group"
-                    [configuration]="productData.configuration"
-                    [currency]="productData.currency_code"
-                    (selectionChange)="onConfigurationChange($event, group.id)"
+                    [selection]="state.selection"
+                    [currency]="state.productData.currency_code"
+                    (selectionChange)="onSelectionChange($event, group.id)"
                 ></app-configurator-group>
             }
 
-            <input name="sourceType" type="hidden" [value]="productData.source_type" />
+            <input name="sourceType" type="hidden" [value]="state.productData.source_type" />
 
-            @if (productData.id_wishlist_item) {
-                <input name="idWishlistItem" type="hidden" [value]="productData.id_wishlist_item" />
+            @if (state.productData.id_wishlist_item) {
+                <input name="idWishlistItem" type="hidden" [value]="state.productData.id_wishlist_item" />
             }
-            @if (productData.shopping_list_item_uuid) {
-                <input name="shoppingListItemUuid" type="hidden" [value]="productData.shopping_list_item_uuid" />
+            @if (state.productData.shopping_list_item_uuid) {
+                <input name="shoppingListItemUuid" type="hidden" [value]="state.productData.shopping_list_item_uuid" />
             }
-            @if (productData.available_quantity) {
+            @if (state.submission.availableQuantity) {
                 <input
                     type="hidden"
                     name="productConfigurationInstance[availableQuantity]"
-                    [value]="productData.available_quantity"
+                    [value]="state.submission.availableQuantity"
                 />
             }
 
-            <input name="sku" type="hidden" [value]="productData.sku" />
+            <input name="sku" type="hidden" [value]="state.productData.sku" />
             <input
                 name="productConfigurationInstance[configuratorKey]"
                 type="hidden"
-                [value]="productData.configurator_key"
+                [value]="state.productData.configurator_key"
             />
-            <input name="itemGroupKey" type="hidden" [value]="productData.item_group_key" />
+            <input name="itemGroupKey" type="hidden" [value]="state.productData.item_group_key" />
             <input
                 type="hidden"
                 name="productConfigurationInstance[configuration]"
-                [value]="productData.configuration | json"
+                [value]="state.submission.configuration"
             />
             <input
                 type="hidden"
                 name="productConfigurationInstance[displayData]"
-                [value]="productData.display_data | json"
+                [value]="state.submission.displayData"
             />
 
-            @if (productData.price) {
-                <input
-                    type="hidden"
-                    [attr.name]="'productConfigurationInstance[prices][' + productData.currency_code + '][priceData]'"
-                    [value]="productData.volume_prices | json"
-                />
+            @if (state.submission.priceData !== null) {
                 <input
                     type="hidden"
                     [attr.name]="
-                        'productConfigurationInstance[prices][' + productData.currency_code + '][GROSS_MODE][DEFAULT]'
+                        'productConfigurationInstance[prices][' + state.productData.currency_code + '][priceData]'
                     "
-                    [value]="productData.price"
+                    [value]="state.submission.priceData"
                 />
+            }
+            @if (state.submission.grossPrice !== null) {
                 <input
                     type="hidden"
                     [attr.name]="
-                        'productConfigurationInstance[prices][' + productData.currency_code + '][NET_MODE][DEFAULT]'
+                        'productConfigurationInstance[prices][' +
+                        state.productData.currency_code +
+                        '][' +
+                        priceModeGross +
+                        '][DEFAULT]'
                     "
-                    [value]="productData.price"
+                    [value]="state.submission.grossPrice"
+                />
+            }
+            @if (state.submission.netPrice !== null) {
+                <input
+                    type="hidden"
+                    [attr.name]="
+                        'productConfigurationInstance[prices][' +
+                        state.productData.currency_code +
+                        '][' +
+                        priceModeNet +
+                        '][DEFAULT]'
+                    "
+                    [value]="state.submission.netPrice"
                 />
             }
 
-            <input
-                style="display: none"
-                type="checkbox"
-                name="productConfigurationInstance[isComplete]"
-                checked="true"
-            />
+            @if (state.submission.isComplete) {
+                <input
+                    style="display: none"
+                    type="checkbox"
+                    name="productConfigurationInstance[isComplete]"
+                    checked="true"
+                />
+            }
 
             @if (metaData$ | async; as metaData) {
                 <input name="timestamp" type="hidden" [value]="metaData.timestamp" />

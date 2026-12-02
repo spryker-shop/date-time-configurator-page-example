@@ -1,33 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import {
-    BehaviorSubject,
-    Observable,
-    combineLatest,
-    map,
-    merge,
-    of,
-    scan,
-    shareReplay,
-    startWith,
-    switchMap,
-    withLatestFrom,
-} from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
+import { Observable, Subject, catchError, defer, map, merge, of, scan, shareReplay, startWith, switchMap } from 'rxjs';
 import { environment } from '../environments/environment';
+import { getDefaultSelection, sanitizeSelection } from '../basis/basis-evaluator';
+import { Basis, Selection, parseConfiguration } from '../basis/configuration-document';
+import { createBasisStateFactory } from './basis-engine';
 import { ProductService } from './product.service';
-import {
-    ConfiguredProduct,
-    CurrencyPrices,
-    MockConfigurator,
-    MockDataItem,
-    MockVolumePricesConfig,
-    ServerData,
-} from './types';
-
-const FALLBACK_CURRENCY = 'EUR';
+import { createStaticFileState } from './static-file-engine';
+import { ConfiguratorState, MockConfigurator, SelectionUpdate, ServerData } from './types';
 
 export const ASSETS = !environment.production ? '' : './dist';
 const CONFIGURATOR = !environment.production ? `${ASSETS}/assets/data/configurator.json` : './configurator.json';
+const LOGO = `${ASSETS}/assets/logo.svg`;
 
 // Glossary shipped inside the application bundle.
 export const APP_I18N_PREFIX = `${ASSETS}/assets/i18n/`;
@@ -36,204 +21,174 @@ export const APP_I18N_PREFIX = `${ASSETS}/assets/i18n/`;
 // override the bundled glossary, letting projects extend translations without a rebuild.
 export const PROJECT_I18N_PREFIX = !environment.production ? `${ASSETS}/assets/data/i18n/` : './i18n/';
 
+interface ConfiguratorSource {
+    initialSelection: Record<string, string>;
+    createState(selection: Record<string, string>): ConfiguratorState;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ConfiguratorService {
     constructor(
         private http: HttpClient,
         private product: ProductService,
+        private translate: TranslateService,
     ) {}
 
-    readonly configuration$ = this.http
-        .get<MockConfigurator>(CONFIGURATOR)
-        .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    private readonly selectionUpdates$ = new Subject<SelectionUpdate>();
 
-    readonly data$ = this.configuration$.pipe(
-        map((data) => data.configuration),
-        shareReplay({ bufferSize: 1, refCount: true }),
-    );
-    readonly defaults$ = this.configuration$.pipe(map((data) => data.defaults));
-    readonly productData$ = this.configuration$.pipe(
-        withLatestFrom(this.product.getData()),
-        map(([data, product]) => ({
-            ...data.data,
-            ...product,
-        })),
-        shareReplay({ bufferSize: 1, refCount: true }),
-    );
+    readonly state$: Observable<ConfiguratorState> = this.product.getData().pipe(
+        switchMap((productData) =>
+            defer(() => this.loadSource(productData as ServerData)).pipe(
+                switchMap((source) => this.createStates(source)),
+                catchError((error: unknown) => {
+                    console.error('The configurator cannot show the configuration of the request.', error);
 
-    private setConfigurator$ = new BehaviorSubject<Partial<ConfiguredProduct>>({});
-
-    readonly configurator$: Observable<ConfiguredProduct & { price: number }> = this.product.getData().pipe(
-        switchMap((data: ServerData) => {
-            const configuredData = this.generateConfiguredData(data);
-            return this.setConfigurator$.pipe(
-                startWith(configuredData),
-                scan((config, newConfig) => ({
-                    ...config,
-                    ...newConfig,
-                    configuration: {
-                        ...config.configuration,
-                        ...newConfig.configuration,
-                    },
-                })),
-                switchMap((configurator) => combineLatest([of(configurator), this.configuration$])),
-                map(([configurator, config]) => {
-                    const {
-                        defaults,
-                        configuration: configurationData,
-                        data: { defaultPrice },
-                        volumePrices,
-                    } = config;
-
-                    const currency = configurator.currency_code;
-
-                    configurator.configuration = {
-                        ...defaults,
-                        ...(configurator.configuration as Record<string, string>),
-                    };
-                    configurator.display_data = {};
-                    configurator.available_quantity = null;
-
-                    this.assignVolumePrices(configurator, volumePrices);
-
-                    configurator.price = Object.entries(configurator.configuration).reduce(
-                        (price, [key, value]) => {
-                            const entry = configurationData.find((configs) => configs.id === key);
-                            const active = entry?.data?.find((options) => options.value === value);
-                            const uncheck = active?.disabled
-                                ? Object.entries(active.disabled).some(([disabledKey, disabledValue]) =>
-                                      (disabledValue.condition as string[]).includes(
-                                          configurator.configuration[disabledKey],
-                                      ),
-                                  )
-                                : null;
-                            this.assignAvailability(active, configurator);
-
-                            if (uncheck) {
-                                delete configurator.configuration[key];
-                                delete configurator.display_data[entry.label];
-                            }
-
-                            if (active && !uncheck) {
-                                configurator.display_data[entry.label] = active.title;
-                            }
-
-                            return active && !uncheck ? this.resolvePrice(active.price, currency) + price : price;
-                        },
-                        this.resolvePrice(defaultPrice, currency),
-                    );
-
-                    return { ...configurator } as ConfiguredProduct & { price: number };
+                    return of(createInvalidState(productData as ServerData));
                 }),
-            );
-        }),
+            ),
+        ),
         shareReplay({ bufferSize: 1, refCount: true }),
     );
-    readonly loading$ = merge(
-        this.product.getData().pipe(map(() => true)),
-        this.configurator$.pipe(map(() => false)),
-    ).pipe(startWith(true));
-    readonly dirty$ = combineLatest([this.configurator$, this.defaults$]).pipe(
-        map(([data, defaults]) => JSON.stringify(data.configuration) !== JSON.stringify(defaults)),
+
+    readonly loading$ = merge(this.product.getData().pipe(map(() => true)), this.state$.pipe(map(() => false))).pipe(
+        startWith(true),
     );
 
-    private generateConfiguredData(response: ServerData): ConfiguredProduct {
-        return {
-            ...response,
-            configuration: this.parseJsonObject(response.configuration),
-            display_data: this.parseJsonObject(response.display_data),
-            price: 0,
-            available_quantity: null,
-        };
+    readonly dirty$ = this.state$.pipe(
+        map((state) => JSON.stringify(state.selection) !== JSON.stringify(state.defaults)),
+    );
+
+    updateSelection(groupId: string, optionValue: string | null): void {
+        this.updateSelections({ [groupId]: optionValue });
     }
 
-    /**
-     * Server data delivers `configuration` and `display_data` as JSON strings, but either
-     * may be absent or empty. Resolves any non-parseable input to an empty object so the
-     * configurator can still render.
-     */
-    private parseJsonObject(value: string | undefined | null): Record<string, string> {
-        if (!value) {
-            return {};
-        }
-
-        try {
-            return JSON.parse(value);
-        } catch {
-            return {};
-        }
+    updateSelections(selectionUpdate: SelectionUpdate): void {
+        this.selectionUpdates$.next(selectionUpdate);
     }
 
-    updateConfiguratorConfiguration(data: Record<string, string>): void {
-        this.setConfigurator$.next({
-            configuration: data,
-        });
+    private createStates(source: ConfiguratorSource): Observable<ConfiguratorState> {
+        const initialState = source.createState(source.initialSelection);
+
+        return this.selectionUpdates$.pipe(
+            scan((state, update) => source.createState(applySelectionUpdate(state.selection, update)), initialState),
+            startWith(initialState),
+        );
     }
 
-    updateWithGeneratedProductData(newProductData: Partial<ConfiguredProduct>): void {
-        this.setConfigurator$.next(newProductData);
-    }
+    private loadSource(productData: ServerData): Observable<ConfiguratorSource> {
+        const parsedConfiguration = parseConfiguration(productData.configuration);
 
-    /**
-     * Resolves a per-currency price map to a single amount for the active currency.
-     * Falls back to EUR, then to the first available currency, then to 0.
-     */
-    private resolvePrice(prices: CurrencyPrices | undefined, currency: string): number {
-        if (!prices) {
-            return 0;
-        }
+        switch (parsedConfiguration.kind) {
+            case 'document': {
+                const { basis, basisHash, selection } = parsedConfiguration.document;
 
-        return prices[currency] ?? prices[FALLBACK_CURRENCY] ?? Object.values(prices)[0] ?? 0;
-    }
-
-    private assignAvailability(item: MockDataItem | undefined, configurator: Partial<ConfiguredProduct>): void {
-        if (item?.availableQuantity === undefined) {
-            return;
-        }
-
-        const availableQuantity =
-            typeof item.availableQuantity === 'number'
-                ? item.availableQuantity
-                : item.availableQuantity.find((condition) =>
-                      Object.entries(condition.condition).every(([key, value]) => configurator[key] === value),
-                  )?.quantity;
-
-        if (configurator.available_quantity === null || availableQuantity < configurator.available_quantity) {
-            configurator.available_quantity = availableQuantity;
-        }
-    }
-
-    private assignVolumePrices(
-        configurator: Partial<ConfiguredProduct>,
-        volumePrices?: MockVolumePricesConfig[],
-    ): void {
-        if (!volumePrices) {
-            configurator.volume_prices = null;
-
-            return;
-        }
-
-        for (const volumePrice of volumePrices) {
-            if (this.areObjectsEqual(volumePrice.condition, configurator.configuration)) {
-                configurator.volume_prices = {
-                    volume_prices: volumePrice.prices[configurator.price_mode],
-                };
-
-                return;
+                return of(
+                    this.createBasisSource(basis, basisHash, () => sanitizeSelection(basis, selection), productData),
+                );
             }
+            case 'basis':
+                return of(
+                    this.createBasisSource(
+                        parsedConfiguration.basis,
+                        productData.configuration_hash ?? null,
+                        () => getDefaultSelection(parsedConfiguration.basis),
+                        productData,
+                    ),
+                );
+            case 'invalid':
+                return of(createInvalidSource(productData));
+            case 'static':
+                return this.http.get<MockConfigurator>(CONFIGURATOR).pipe(
+                    map((configurator) => ({
+                        initialSelection: parsedConfiguration.selection,
+                        createState: (selection: Record<string, string>) =>
+                            createStaticFileState(configurator, selection, productData),
+                    })),
+                );
         }
-
-        configurator.volume_prices = null;
     }
 
-    private areObjectsEqual(obj1: Record<string, string>, obj2: Record<string, string>): boolean {
-        const keys1 = Object.keys(obj1);
-        const keys2 = Object.keys(obj2);
+    private createBasisSource(
+        basis: Basis,
+        basisHash: string | null,
+        resolveInitialSelection: () => Selection,
+        productData: ServerData,
+    ): ConfiguratorSource {
+        try {
+            const createState = createBasisStateFactory(basis, basisHash, productData, LOGO, (key, parameters) =>
+                this.translate.instant(key, parameters),
+            );
+            let isBroken = false;
 
-        if (keys1.length !== keys2.length) {
-            return false;
+            return {
+                initialSelection: resolveInitialSelection(),
+                createState: (selection: Selection) => {
+                    if (isBroken) {
+                        return createInvalidState(productData);
+                    }
+
+                    try {
+                        return createState(selection);
+                    } catch (error) {
+                        console.error('The basis of the configuration cannot be evaluated.', error);
+                        isBroken = true;
+
+                        return createInvalidState(productData);
+                    }
+                },
+            };
+        } catch (error) {
+            console.error('The basis of the configuration cannot be evaluated.', error);
+
+            return createInvalidSource(productData);
+        }
+    }
+}
+
+function createInvalidSource(productData: ServerData): ConfiguratorSource {
+    return { initialSelection: {}, createState: () => createInvalidState(productData) };
+}
+
+function applySelectionUpdate(selection: Record<string, string>, update: SelectionUpdate): Record<string, string> {
+    const updatedSelection = { ...selection };
+
+    for (const [groupId, optionValue] of Object.entries(update)) {
+        if (optionValue === null) {
+            delete updatedSelection[groupId];
+
+            continue;
         }
 
-        return keys1.every((key) => obj1[key] === obj2[key]);
+        updatedSelection[groupId] = optionValue;
     }
+
+    return updatedSelection;
+}
+
+function createInvalidState(productData: ServerData): ConfiguratorState {
+    return {
+        mode: 'invalid',
+        productData,
+        product: { name: productData.sku, image: '', logo: LOGO },
+        groups: [],
+        selection: {},
+        defaults: {},
+        price: null,
+        isIndicativePrice: false,
+        volumePrices: [],
+        volumePriceOffers: [],
+        availabilityLimitOffers: [],
+        availableQuantity: null,
+        missingRequiredGroupLabels: [],
+        submission: {
+            configuration: '',
+            displayData: '',
+            grossPrice: null,
+            netPrice: null,
+            priceData: null,
+            isComplete: false,
+            availableQuantity: null,
+        },
+        debug: false,
+    };
 }

@@ -3,6 +3,8 @@ namespace: SprykerTest
 include:
     - tests/SprykerTest/Zed/DateTimeConfiguratorPageExample
     - tests/SprykerTest/Yves/DateTimeConfiguratorPageExample
+    - tests/SprykerTest/Client/DateTimeConfiguratorPageExample
+    - tests/SprykerTest/Service/DateTimeConfiguratorPageExample
 
 paths:
     tests: tests

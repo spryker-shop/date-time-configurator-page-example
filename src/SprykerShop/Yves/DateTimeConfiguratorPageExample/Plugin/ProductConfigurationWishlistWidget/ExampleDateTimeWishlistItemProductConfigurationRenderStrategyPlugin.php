@@ -13,40 +13,33 @@ use Spryker\Yves\Kernel\AbstractPlugin;
 use SprykerShop\Shared\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleConfig;
 use SprykerShop\Yves\ProductConfigurationWishlistWidgetExtension\Dependency\Plugin\WishlistItemProductConfigurationRenderStrategyPluginInterface;
 
+/**
+ * @method \SprykerShop\Yves\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleFactory getFactory()
+ */
 class ExampleDateTimeWishlistItemProductConfigurationRenderStrategyPlugin extends AbstractPlugin implements WishlistItemProductConfigurationRenderStrategyPluginInterface
 {
     /**
      * {@inheritDoc}
-     * - Applicable to items that have a configuration with a corresponding key.
+     * - Applicable to the configurations of the configurator keys of this module.
      *
      * @api
-     *
-     * @param \Generated\Shared\Transfer\ProductConfigurationInstanceTransfer $productConfigurationInstance
-     *
-     * @return bool
      */
     public function isApplicable(ProductConfigurationInstanceTransfer $productConfigurationInstance): bool
     {
-        return $productConfigurationInstance->getConfiguratorKey()
-            === DateTimeConfiguratorPageExampleConfig::DATE_TIME_CONFIGURATOR_KEY;
+        return in_array($productConfigurationInstance->getConfiguratorKey(), DateTimeConfiguratorPageExampleConfig::CONFIGURATOR_KEYS, true);
     }
 
     /**
      * {@inheritDoc}
-     * - Decodes JSON configuration data.
+     * - Renders the display data as a list of options.
+     * - Display data indexed by locale name renders the entry of the current locale.
      *
      * @api
-     *
-     * @param \Generated\Shared\Transfer\ProductConfigurationInstanceTransfer $productConfigurationInstance
-     *
-     * @return \Generated\Shared\Transfer\ProductConfigurationTemplateTransfer
      */
     public function getTemplate(ProductConfigurationInstanceTransfer $productConfigurationInstance): ProductConfigurationTemplateTransfer
     {
-        return (new ProductConfigurationTemplateTransfer())
-            ->setData(json_decode($productConfigurationInstance->getDisplayDataOrFail(), true) ?? [])
-            ->setModuleName('DateTimeConfiguratorPageExample')
-            ->setTemplateType('view')
-            ->setTemplateName('options-list');
+        return $this->getFactory()
+            ->createProductConfigurationTemplateBuilder()
+            ->buildProductConfigurationTemplate($productConfigurationInstance->getDisplayDataOrFail(), $this->getLocale());
     }
 }

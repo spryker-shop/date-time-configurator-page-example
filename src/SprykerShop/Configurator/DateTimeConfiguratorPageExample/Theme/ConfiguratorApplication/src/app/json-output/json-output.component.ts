@@ -18,5 +18,5 @@ export class JsonOutputComponent {
     ) {}
 
     data$ = this.productService.getData();
-    configurator$ = this.configuration.configurator$;
+    configurator$ = this.configuration.state$;
 }

@@ -1,0 +1,317 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Configurable product basis configuration, version 1",
+    "description": "Option groups, options, rules, option prices, availability limits, volume prices and defaults of a configurable product.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schemaVersion", "defaultLocale", "product", "currencies", "priceUnit", "groups", "rules"],
+    "properties": {
+        "schemaVersion": {
+            "const": "1.0"
+        },
+        "defaultLocale": {
+            "$ref": "#/definitions/locale"
+        },
+        "product": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+                "name": {
+                    "$ref": "#/definitions/localizedText"
+                },
+                "image": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                }
+            }
+        },
+        "currencies": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+                "$ref": "#/definitions/currency"
+            }
+        },
+        "priceUnit": {
+            "const": "cent"
+        },
+        "basePrice": {
+            "$ref": "#/definitions/price"
+        },
+        "groups": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+                "$ref": "#/definitions/group"
+            }
+        },
+        "rules": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+                "$ref": "#/definitions/rule"
+            }
+        },
+        "volumePrices": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+                "$ref": "#/definitions/volumePrice"
+            }
+        }
+    },
+    "definitions": {
+        "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2}_[A-Z]{2}$"
+        },
+        "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+        },
+        "localizedText": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+                "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            },
+            "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+            }
+        },
+        "price": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+                "pattern": "^[A-Z]{3}$"
+            },
+            "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 10,
+                "propertyNames": {
+                    "pattern": "^[A-Z]+_MODE$"
+                },
+                "additionalProperties": {
+                    "type": "integer"
+                }
+            }
+        },
+        "currencyAmounts": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 50,
+            "propertyNames": {
+                "pattern": "^[A-Z]{3}$"
+            },
+            "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+            }
+        },
+        "group": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "type", "required", "options"],
+            "properties": {
+                "key": {
+                    "$ref": "#/definitions/key"
+                },
+                "label": {
+                    "$ref": "#/definitions/localizedText"
+                },
+                "tooltip": {
+                    "$ref": "#/definitions/localizedText"
+                },
+                "type": {
+                    "const": "single_select"
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "default": {
+                    "$ref": "#/definitions/key"
+                },
+                "options": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/definitions/option"
+                    }
+                }
+            },
+            "if": {
+                "properties": {
+                    "required": {
+                        "const": true
+                    }
+                },
+                "required": ["required"]
+            },
+            "then": {
+                "required": ["default"]
+            }
+        },
+        "option": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "label", "price"],
+            "properties": {
+                "key": {
+                    "$ref": "#/definitions/key"
+                },
+                "label": {
+                    "$ref": "#/definitions/localizedText"
+                },
+                "price": {
+                    "$ref": "#/definitions/price"
+                },
+                "availableQuantity": {
+                    "type": ["integer", "array"],
+                    "minimum": 0,
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                        "$ref": "#/definitions/storeQuantity"
+                    }
+                }
+            }
+        },
+        "storeQuantity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["condition", "quantity"],
+            "properties": {
+                "condition": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["store_name"],
+                    "properties": {
+                        "store_name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                        }
+                    }
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "rule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "if", "then"],
+            "properties": {
+                "id": {
+                    "$ref": "#/definitions/key"
+                },
+                "type": {
+                    "enum": ["exclude", "require"]
+                },
+                "priority": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "if": {
+                    "$ref": "#/definitions/ruleCondition"
+                },
+                "then": {
+                    "$ref": "#/definitions/ruleCondition"
+                }
+            }
+        },
+        "ruleCondition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["group", "options"],
+            "properties": {
+                "group": {
+                    "$ref": "#/definitions/key"
+                },
+                "options": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "#/definitions/key"
+                    }
+                },
+                "message": {
+                    "$ref": "#/definitions/localizedText"
+                }
+            }
+        },
+        "volumePrice": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["condition", "prices"],
+            "properties": {
+                "condition": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 100,
+                    "additionalProperties": {
+                        "$ref": "#/definitions/key"
+                    }
+                },
+                "prices": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 10,
+                    "propertyNames": {
+                        "pattern": "^[A-Z]+_MODE$"
+                    },
+                    "additionalProperties": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                            "$ref": "#/definitions/volumePriceTier"
+                        }
+                    }
+                }
+            }
+        },
+        "volumePriceTier": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["quantity", "net_price", "gross_price"],
+            "properties": {
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "net_price": {
+                    "$ref": "#/definitions/currencyAmounts"
+                },
+                "gross_price": {
+                    "$ref": "#/definitions/currencyAmounts"
+                }
+            }
+        }
+    }
+}

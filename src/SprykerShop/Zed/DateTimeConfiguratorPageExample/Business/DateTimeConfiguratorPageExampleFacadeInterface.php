@@ -17,14 +17,11 @@ interface DateTimeConfiguratorPageExampleFacadeInterface
     /**
      * Specification:
      * - Calculates availability for product configuration.
+     * - Returns the availability of the product when the product configuration has no available quantity.
+     * - Returns the lower of the product's availability and the available quantity of the product configuration.
+     * - Returns the available quantity of the product configuration for a product that is never out of stock or has no availability.
      *
      * @api
-     *
-     * @param string $sku
-     * @param \Generated\Shared\Transfer\StoreTransfer $storeTransfer
-     * @param \Generated\Shared\Transfer\ProductAvailabilityCriteriaTransfer|null $productAvailabilityCriteriaTransfer
-     *
-     * @return \Generated\Shared\Transfer\ProductConcreteAvailabilityTransfer|null
      */
     public function findProductConcreteAvailability(
         string $sku,
@@ -39,10 +36,6 @@ interface DateTimeConfiguratorPageExampleFacadeInterface
      * - Logs errors and returns false on error.
      *
      * @api
-     *
-     * @param \Psr\Log\LoggerInterface $logger
-     *
-     * @return bool
      */
     public function buildProductConfigurationFrontend(LoggerInterface $logger): bool;
 }

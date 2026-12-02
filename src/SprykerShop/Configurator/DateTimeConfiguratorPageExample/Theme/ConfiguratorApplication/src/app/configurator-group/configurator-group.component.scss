@@ -13,6 +13,11 @@
         padding-bottom: 12px;
     }
 
+    &__required {
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
     &__section {
         display: flex;
         flex-wrap: wrap;

@@ -21,12 +21,38 @@ class DateTimeConfiguratorPageExampleConfig extends AbstractBundleConfig
      */
     protected const FRONTEND_ORIGIN_PATH = '../../Configurator/DateTimeConfiguratorPageExample/Theme/ConfiguratorApplication/dist';
 
+    protected const string CONFIGURABLE_PRODUCT_RESOURCES_PATH = '../../../../resources/configurable-product';
+
+    protected const string CONFIGURABLE_PRODUCT_SCHEMA_FILE_NAME = 'basis-v1.schema.json';
+
+    protected const string CONFIGURABLE_PRODUCT_TEMPLATE_FILE_NAME = 'seawater-desalination-skid.basis.json';
+
+    /**
+     * Specification:
+     * - Returns the path of the JSON Schema that every basis configuration of a configurable product has to match.
+     *
+     * @api
+     */
+    public function getConfigurableProductSchemaFilePath(): string
+    {
+        return sprintf('%s/%s/%s', __DIR__, static::CONFIGURABLE_PRODUCT_RESOURCES_PATH, static::CONFIGURABLE_PRODUCT_SCHEMA_FILE_NAME);
+    }
+
+    /**
+     * Specification:
+     * - Returns the path of the basis configuration the Back Office offers as template for configurable products.
+     *
+     * @api
+     */
+    public function getConfigurableProductTemplateFilePath(): string
+    {
+        return sprintf('%s/%s/%s', __DIR__, static::CONFIGURABLE_PRODUCT_RESOURCES_PATH, static::CONFIGURABLE_PRODUCT_TEMPLATE_FILE_NAME);
+    }
+
     /**
      * Path to the built configurator frontend directory.
      *
      * @api
-     *
-     * @return string
      */
     public function getFrontendOriginPath(): string
     {
@@ -37,8 +63,6 @@ class DateTimeConfiguratorPageExampleConfig extends AbstractBundleConfig
      * Path to the configurator frontend web root directory.
      *
      * @api
-     *
-     * @return string
      */
     public function getFrontendTargetPath(): string
     {

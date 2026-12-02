@@ -65,4 +65,75 @@
         font-size: 14px;
         color: #8f8f8f;
     }
+
+    &__section {
+        padding: 12px 0 20px;
+    }
+}
+
+.volume-prices {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: #4c4c4c;
+
+    th {
+        padding: 6px 10px;
+        text-align: left;
+        font-weight: 400;
+        color: #8f8f8f;
+    }
+
+    td {
+        padding: 8px 10px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    td:last-child,
+    th:last-child {
+        text-align: right;
+    }
+
+    &__row--active td {
+        background: #f1f8f7;
+        font-weight: 700;
+        color: #2f2f2f;
+    }
+
+    &__row--active td:first-child {
+        box-shadow: inset 3px 0 0 #17b497;
+    }
+}
+
+.configuration-offers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        align-items: center;
+        padding: 10px 0;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    &__title {
+        grid-column: 1 / -1;
+        font-size: 14px;
+        color: #2f2f2f;
+    }
+
+    &__summary {
+        font-size: 14px;
+        font-weight: 700;
+        color: #4c4c4c;
+    }
+
+    &__button {
+        margin-bottom: 0;
+        padding: 6px 16px;
+        font-size: 14px;
+    }
 }

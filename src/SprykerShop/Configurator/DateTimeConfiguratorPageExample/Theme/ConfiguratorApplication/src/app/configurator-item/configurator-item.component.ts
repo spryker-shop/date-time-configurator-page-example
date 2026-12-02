@@ -13,7 +13,7 @@ import { ConfigurePricePipe } from '../../utils/configure-price.pipe';
 })
 export class ConfiguratorItemComponent {
     @Input() value: string;
-    @Input() price: number;
+    @Input() price: number | null;
     @Input() currency: string;
     @Input() checked = false;
     @Input() disabled?: string | null;
@@ -24,7 +24,7 @@ export class ConfiguratorItemComponent {
     }
 
     onClick(): void {
-        if (this.disabled || this.checked) {
+        if (this.disabled) {
             return;
         }
 

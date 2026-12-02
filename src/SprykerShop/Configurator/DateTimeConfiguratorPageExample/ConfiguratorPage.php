@@ -9,10 +9,12 @@ namespace SprykerShop\Configurator\DateTimeConfiguratorPageExample;
 
 use Generated\Shared\Transfer\ProductConfiguratorPageResponseTransfer;
 use Spryker\ChecksumGenerator\Checksum\CrcOpenSslChecksumGenerator;
+use SprykerShop\Shared\DateTimeConfiguratorPageExample\DateTimeConfiguratorPageExampleConfig;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 class ConfiguratorPage
 {
@@ -41,20 +43,18 @@ class ConfiguratorPage
      */
     protected const MESSAGE_CANNOT_START_SESSION = 'Can\'t start session.';
 
-    /**
-     * @var \Symfony\Component\HttpFoundation\Session\Session
-     */
-    protected $session;
+    protected const string KEY_CONFIGURATION = 'configuration';
 
-    /**
-     * @var \Symfony\Component\HttpFoundation\Request
-     */
-    protected $request;
+    protected const string KEY_CONFIGURATION_HASH = 'configuration_hash';
 
-    public function __construct()
+    protected SessionInterface $session;
+
+    protected Request $request;
+
+    public function __construct(?Request $request = null, ?SessionInterface $session = null)
     {
-        $this->session = new Session();
-        $this->request = Request::createFromGlobals();
+        $this->session = $session ?? new Session();
+        $this->request = $request ?? Request::createFromGlobals();
     }
 
     /**
@@ -103,7 +103,7 @@ class ConfiguratorPage
 
     protected function renderHtmlPageAction(): string
     {
-        return file_get_contents(
+        return (string)file_get_contents(
             __DIR__ . DIRECTORY_SEPARATOR . 'Theme' . DIRECTORY_SEPARATOR . 'index.html',
         );
     }
@@ -111,9 +111,24 @@ class ConfiguratorPage
     protected function getRequestDataByTokenAction(): Response
     {
         return new JsonResponse(
-            ['data' => $this->getDataFromSession()],
+            ['data' => $this->expandWithConfigurationHash($this->getDataFromSession())],
             Response::HTTP_OK,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $requestData
+     *
+     * @return array<string, mixed>
+     */
+    protected function expandWithConfigurationHash(array $requestData): array
+    {
+        $configuration = $requestData[static::KEY_CONFIGURATION] ?? null;
+        $requestData[static::KEY_CONFIGURATION_HASH] = is_string($configuration) && $configuration !== ''
+            ? hash(DateTimeConfiguratorPageExampleConfig::CONFIGURATION_HASH_ALGORITHM, $configuration)
+            : null;
+
+        return $requestData;
     }
 
     protected function prepareConfigurationResponseAction(): Response
@@ -132,6 +147,9 @@ class ConfiguratorPage
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getDataFromSession(): array
     {
         $this->session->setId($this->request->get(static::REQUEST_PARAMETER_GET_CONFIGURATION_BY_TOKEN));

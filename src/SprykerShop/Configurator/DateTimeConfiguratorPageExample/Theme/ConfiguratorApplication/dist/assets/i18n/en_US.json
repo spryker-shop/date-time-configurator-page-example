@@ -8,12 +8,14 @@
         "locale": "Locale",
         "priceMode": "Price mode",
         "currency": "Currency",
-        "customerId": "Customer ID"
+        "customerId": "Customer ID",
+        "invalidConfiguration": "This product configuration can't be shown."
     },
     "buttons": {
         "cancel": "Cancel",
         "submit": "Save configurations",
-        "leave": "Leave"
+        "leave": "Leave",
+        "select": "Select"
     },
     "guard": {
         "title": "Unsaved product configurations",
@@ -22,11 +24,25 @@
     "details": {
         "sku": "SKU: {{value}}",
         "info": "Choosing the option can result in additional upgrades to the overall configuration and affect the overall price.",
-        "quantity": "Quantity: {{value}}"
+        "quantity": "Quantity: {{value}}",
+        "indicativePrice": "Indicative price",
+        "volumePrices": "Volume prices",
+        "volumePriceQuantity": "Quantity",
+        "volumePriceUnitPrice": "Unit price",
+        "volumePriceFrom": "from {{quantity}}",
+        "volumePriceOffers": "Volume prices are available for these configurations:",
+        "volumePriceOffer": "{{price}} from {{quantity}} items",
+        "availabilityLimitOffers": "Limited availability:"
     },
     "product": {
         "availableQuantity": "Only {{value}} items available",
+        "availableQuantityOne": "Only 1 item available",
         "unavailableProductMessage": "No item available for your configuration",
-        "confirmChangeQuantity": "Saving configuration will change your quantity"
+        "confirmChangeQuantity": "Saving configuration will change your quantity",
+        "incompleteConfiguration": "Select an option for: {{groups}}",
+        "optionUnavailable": "Not available with the selected {{group}}"
+    },
+    "group": {
+        "required": "Required"
     }
 }

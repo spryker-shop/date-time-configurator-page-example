@@ -1,6 +1,7 @@
 {
     "include": {
         "spryker/transfer": "Provides transfer objects decimal property type functionality.",
-        "spryker-shop/shop-ui": "ShopUi provides basic frontend infrastructure."
+        "spryker-shop/shop-ui": "ShopUi provides basic frontend infrastructure.",
+        "spryker/product-configuration-storage": "Provides the spy_product_configuration_storage table, whose data column the module widens to CLOB."
     }
 }

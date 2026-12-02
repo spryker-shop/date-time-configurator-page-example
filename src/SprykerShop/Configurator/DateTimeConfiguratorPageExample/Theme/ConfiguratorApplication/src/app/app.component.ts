@@ -21,5 +21,5 @@ export class AppComponent {
     constructor(private configuratorService: ConfiguratorService) {}
 
     loading$ = this.configuratorService.loading$;
-    debug$ = this.configuratorService.configuration$.pipe(map((data) => data.debug));
+    debug$ = this.configuratorService.state$.pipe(map((state) => state.debug));
 }

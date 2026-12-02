@@ -7,6 +7,9 @@ const angularTemplateParser = require('@angular-eslint/template-parser');
 
 module.exports = tseslint.config(
     {
+        ignores: ['src/basis/basis-v1.types.ts'],
+    },
+    {
         files: ['src/**/*.ts'],
         languageOptions: {
             parser: tseslint.parser,
@@ -37,6 +40,16 @@ module.exports = tseslint.config(
             // Project code style favours explicit, minimal typing; allow inferred return types.
             '@typescript-eslint/explicit-function-return-type': 'off',
             '@typescript-eslint/no-explicit-any': 'warn',
+        },
+    },
+    {
+        files: ['src/**/*.spec.ts', 'src/testing/**/*.ts'],
+        languageOptions: {
+            parserOptions: {
+                projectService: false,
+                project: './tsconfig.spec.json',
+                tsconfigRootDir: __dirname,
+            },
         },
     },
     {

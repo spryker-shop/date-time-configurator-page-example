@@ -1,6 +1,10 @@
 <div class="group__heading">
     <h3 data-qa="configurator-group-heading">{{ group.label | translate }}</h3>
 
+    @if (group.isRequired) {
+        <span class="group__required" data-qa="configurator-group-required">{{ 'group.required' | translate }}</span>
+    }
+
     @if (group.tooltip) {
         <div data-qa="configurator-group-tooltip" class="tooltip">
             <svg viewBox="0 0 512 512" class="icon">
@@ -21,18 +25,18 @@
 </div>
 
 <div class="group__section">
-    @for (item of group.data; track item.value; let index = $index) {
+    @for (option of group.options; track option.value) {
         <app-configurator-item
             data-qa="configurator-group-item"
             class="group__item"
             [currency]="currency"
-            [value]="item.value"
-            [price]="itemPrice(item)"
-            [disabled]="isDisabled(item)"
-            [checked]="isChecked(item)"
-            (selectionChange)="this.selectionChange.emit($event)"
+            [value]="option.value"
+            [price]="option.price"
+            [disabled]="option.unavailableReason"
+            [checked]="isChecked(option)"
+            (selectionChange)="onOptionSelect(option)"
         >
-            {{ item.title | translate }}
+            {{ option.title | translate }}
         </app-configurator-item>
     }
 </div>

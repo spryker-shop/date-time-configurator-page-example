@@ -50,33 +50,27 @@ class ProductConcreteAvailabilityReader implements ProductConcreteAvailabilityRe
             $this->createProductAvailabilityCriteriaCopyWithoutProductConfigurationInstance($productAvailabilityCriteriaTransfer),
         );
 
-        if (!$productConfigurationAvailabilityQuantity && !$productConcreteAvailabilityTransfer) {
-            return null;
-        }
-
         if ($productConfigurationAvailabilityQuantity === null) {
             return $productConcreteAvailabilityTransfer;
         }
 
-        if (!$productConcreteAvailabilityTransfer) {
+        $productConfigurationAvailabilityQuantity = (int)$productConfigurationAvailabilityQuantity;
+
+        if (!$productConcreteAvailabilityTransfer || $productConcreteAvailabilityTransfer->getIsNeverOutOfStock()) {
             return $this->createProductConcreteAvailabilityTransfer($sku, $productConfigurationAvailabilityQuantity);
         }
 
-        if ($productConcreteAvailabilityTransfer->getIsNeverOutOfStock()) {
-            return $this->createProductConcreteAvailabilityTransfer($sku, $productConfigurationAvailabilityQuantity);
+        if ($productConcreteAvailabilityTransfer->getAvailabilityOrFail()->lessThan($productConfigurationAvailabilityQuantity)) {
+            return $productConcreteAvailabilityTransfer;
         }
 
         return $this->createProductConcreteAvailabilityTransfer($sku, $productConfigurationAvailabilityQuantity);
     }
 
-    /**
-     * @param string $sku
-     * @param int $productConfigurationAvailabilityQuantity
-     *
-     * @return \Generated\Shared\Transfer\ProductConcreteAvailabilityTransfer
-     */
-    protected function createProductConcreteAvailabilityTransfer(string $sku, int $productConfigurationAvailabilityQuantity)
-    {
+    protected function createProductConcreteAvailabilityTransfer(
+        string $sku,
+        int $productConfigurationAvailabilityQuantity
+    ): ProductConcreteAvailabilityTransfer {
         return (new ProductConcreteAvailabilityTransfer())
             ->setAvailability($productConfigurationAvailabilityQuantity)
             ->setSku($sku);

@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AsyncPipe, JsonPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { delay, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { ProductService } from '../../services/product.service';
 import { ConfiguratorService } from '../../services/configurator.service';
+import { PRICE_MODE_GROSS, PRICE_MODE_NET } from '../../basis/basis-evaluator';
 import { ConfiguratorGroupComponent } from '../configurator-group/configurator-group.component';
 
 @Component({
@@ -12,7 +13,7 @@ import { ConfiguratorGroupComponent } from '../configurator-group/configurator-g
     templateUrl: './product-configurator.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [AsyncPipe, JsonPipe, FormsModule, ConfiguratorGroupComponent],
+    imports: [AsyncPipe, FormsModule, ConfiguratorGroupComponent],
 })
 export class ProductConfiguratorComponent implements OnInit, OnDestroy {
     constructor(
@@ -22,8 +23,11 @@ export class ProductConfiguratorComponent implements OnInit, OnDestroy {
 
     @ViewChild('form') form: ElementRef<HTMLFormElement>;
 
-    productData$ = this.configuratorService.configurator$;
-    data$ = this.configuratorService.data$;
+    protected readonly priceModeGross = PRICE_MODE_GROSS;
+
+    protected readonly priceModeNet = PRICE_MODE_NET;
+
+    state$ = this.configuratorService.state$;
 
     sendMetaData$ = new Subject<void>();
     metaData$ = this.sendMetaData$.pipe(
@@ -50,9 +54,7 @@ export class ProductConfiguratorComponent implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
-    onConfigurationChange(value: string, id: string) {
-        this.configuratorService.updateConfiguratorConfiguration({
-            [id]: value,
-        });
+    onSelectionChange(value: string | null, groupId: string): void {
+        this.configuratorService.updateSelection(groupId, value);
     }
 }

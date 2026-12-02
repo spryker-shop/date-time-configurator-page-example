@@ -22,15 +22,9 @@ class ExampleDateTimeConfiguratorAvailabilityStrategyPlugin extends AbstractPlug
 {
     /**
      * {@inheritDoc}
-     * - Returns true if product configuration instance is exists and has appropriate configurator key.
+     * - Returns true for a product configuration of the configurator keys of this module.
      *
      * @api
-     *
-     * @param string $sku
-     * @param \Generated\Shared\Transfer\StoreTransfer $storeTransfer
-     * @param \Generated\Shared\Transfer\ProductAvailabilityCriteriaTransfer|null $productAvailabilityCriteriaTransfer
-     *
-     * @return bool
      */
     public function isApplicable(
         string $sku,
@@ -43,8 +37,8 @@ class ExampleDateTimeConfiguratorAvailabilityStrategyPlugin extends AbstractPlug
 
         $productConfigurationInstanceTransfer = $productAvailabilityCriteriaTransfer->getProductConfigurationInstance();
 
-        return $productConfigurationInstanceTransfer !== null && $productConfigurationInstanceTransfer->getConfiguratorKey()
-            === DateTimeConfiguratorPageExampleConfig::DATE_TIME_CONFIGURATOR_KEY;
+        return $productConfigurationInstanceTransfer !== null
+            && in_array($productConfigurationInstanceTransfer->getConfiguratorKey(), DateTimeConfiguratorPageExampleConfig::CONFIGURATOR_KEYS, true);
     }
 
     /**
@@ -52,12 +46,6 @@ class ExampleDateTimeConfiguratorAvailabilityStrategyPlugin extends AbstractPlug
      * - Calculates availability for product configuration.
      *
      * @api
-     *
-     * @param string $sku
-     * @param \Generated\Shared\Transfer\StoreTransfer $storeTransfer
-     * @param \Generated\Shared\Transfer\ProductAvailabilityCriteriaTransfer|null $productAvailabilityCriteriaTransfer
-     *
-     * @return \Generated\Shared\Transfer\ProductConcreteAvailabilityTransfer|null
      */
     public function findProductConcreteAvailabilityForStore(
         string $sku,

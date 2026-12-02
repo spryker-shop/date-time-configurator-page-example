@@ -1,0 +1,99 @@
+{% set groups = data.groups ?? [] %}
+{% set rules = data.rules ?? [] %}
+{% set currencies = data.currencies ?? [] %}
+
+{% if data is not empty %}
+    <dl class="configurator-setup__summary-list">
+        <div class="configurator-setup__summary-item">
+            <dt>{{ 'date_time_configurator_page_example.configurable_product.summary.groups_options_rules' | trans }}</dt>
+            <dd data-qa="configurator-setup-summary-item">{{ data.groupCount }} / {{ data.optionCount }} / {{ data.ruleCount }}</dd>
+        </div>
+        <div class="configurator-setup__summary-item">
+            <dt>{{ 'date_time_configurator_page_example.configurable_product.summary.currencies' | trans }}</dt>
+            <dd data-qa="configurator-setup-summary-item">{{ currencies is empty ? '—' : currencies | join(', ') }}</dd>
+        </div>
+    </dl>
+{% endif %}
+
+{% if groups is not empty or rules is not empty %}
+    <div class="accordion mt-3" data-qa="configurable-product-summary-details">
+        {% if groups is not empty %}
+            <div class="accordion-item" data-qa="configurable-product-summary-groups">
+                <h5 class="accordion-header">
+                    <button type="button"
+                            class="accordion-button collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#configurable-product-summary-groups"
+                            aria-expanded="false"
+                            aria-controls="configurable-product-summary-groups"
+                            data-qa="configurable-product-summary-groups-toggle">
+                        {{ 'date_time_configurator_page_example.configurable_product.summary.section.groups' | trans }}
+                        <span class="badge badge-soft-secondary ms-2">{{ groups | length }}</span>
+                    </button>
+                </h5>
+                <div id="configurable-product-summary-groups" class="accordion-collapse collapse">
+                    <ul class="accordion-body list-unstyled mb-0 d-flex flex-column gap-3">
+                        {% for group in groups %}
+                            {% set groupNotes = [] %}
+                            {% if group.isRequired is same as(true) %}
+                                {% set groupNotes = groupNotes | merge(['date_time_configurator_page_example.configurable_product.summary.group.required' | trans]) %}
+                            {% elseif group.isRequired is same as(false) %}
+                                {% set groupNotes = groupNotes | merge(['date_time_configurator_page_example.configurable_product.summary.group.optional' | trans]) %}
+                            {% endif %}
+                            {% if group.defaultOptionLabel is not null %}
+                                {% set groupNotes = groupNotes | merge(['date_time_configurator_page_example.configurable_product.summary.group.default' | trans({'%option%': group.defaultOptionLabel})]) %}
+                            {% endif %}
+                            <li data-qa="configurable-product-summary-group">
+                                <div class="d-flex flex-wrap align-items-baseline gap-2">
+                                    {% if group.label is not empty %}
+                                        <span class="fw-semibold" data-qa="configurable-product-summary-group-label">{{ group.label }}</span>
+                                    {% endif %}
+                                    <code class="small text-body-secondary" data-qa="configurable-product-summary-group-key">{{ group.key }}</code>
+                                </div>
+                                {% if groupNotes is not empty %}
+                                    <div class="small text-body-secondary" data-qa="configurable-product-summary-group-notes">{{ groupNotes | join(' · ') }}</div>
+                                {% endif %}
+                                {% if group.optionLabels is not empty %}
+                                    <ul class="list-unstyled d-flex flex-wrap gap-1 mt-2 mb-0">
+                                        {% for optionLabel in group.optionLabels %}
+                                            <li class="badge badge-soft-secondary fw-normal" data-qa="configurable-product-summary-option">{{ optionLabel }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if rules is not empty %}
+            <div class="accordion-item" data-qa="configurable-product-summary-rules">
+                <h5 class="accordion-header">
+                    <button type="button"
+                            class="accordion-button collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#configurable-product-summary-rules"
+                            aria-expanded="false"
+                            aria-controls="configurable-product-summary-rules"
+                            data-qa="configurable-product-summary-rules-toggle">
+                        {{ 'date_time_configurator_page_example.configurable_product.summary.section.rules' | trans }}
+                        <span class="badge badge-soft-secondary ms-2">{{ rules | length }}</span>
+                    </button>
+                </h5>
+                <div id="configurable-product-summary-rules" class="accordion-collapse collapse">
+                    <ul class="accordion-body list-unstyled mb-0 d-flex flex-column gap-2">
+                        {% for rule in rules %}
+                            <li class="d-flex align-items-baseline gap-2" data-qa="configurable-product-summary-rule">
+                                <code class="small text-body-secondary flex-shrink-0" data-qa="configurable-product-summary-rule-id">{{ rule.id }}</code>
+                                {% if rule.text is not null %}
+                                    <span data-qa="configurable-product-summary-rule-text">{{ rule.text | trans(rule.textParameters) }}</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}

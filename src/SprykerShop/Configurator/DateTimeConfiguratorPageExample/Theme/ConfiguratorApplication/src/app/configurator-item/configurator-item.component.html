@@ -9,9 +9,11 @@
             [attr.checked]="checked || null"
         />
         <ng-content></ng-content>
-        <span data-qa="configurator-item-price" class="tile__price"
-            >+ {{ price | configurePrice | currency: currency }}</span
-        >
+        @if (price !== null) {
+            <span data-qa="configurator-item-price" class="tile__price"
+                >+ {{ price | configurePrice | currency: currency }}</span
+            >
+        }
     </label>
 
     @if (withTooltip()) {
